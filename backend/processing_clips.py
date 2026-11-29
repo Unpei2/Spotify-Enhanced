@@ -63,6 +63,7 @@ def get_clips(playlist):
 
 
 def get_embeddings(playlist):
+    
     name = name_converter(playlist['name'])
 
     musicfmPath = BACKEND_DIR / "musicfm"
@@ -77,6 +78,7 @@ def get_embeddings(playlist):
     # use gpu if available
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
+    print("device:", device)
     # create the model, using the msd dataset
     musicfm = MusicFM25Hz(
                     is_flash=False,
@@ -117,4 +119,32 @@ def get_embeddings(playlist):
 
     # remove clips folder of numpys (dont need after making embeddings)
     shutil.rmtree(clipsPath)
-    
+
+
+def create_matrix_one_vector(playlist):
+    playlistName = name_converter(playlist['name'])
+
+    embeddingsPath = BACKEND_DIR / f"embeddings/{playlistName}_embeddings"
+    files = sorted(embeddingsPath.glob("*.npy"))
+    names = [f.stem for f in files]
+
+    matrixPath = BACKEND_DIR / f"matrix/{playlistName}_matrix"
+    matrixPath.mkdir(parents=True, exist_ok=True)
+
+    thing = []
+    for embedding in files:
+        vectors = np.load(embeddingsPath/embedding)
+        averaged_vector = vectors.mean(axis=0)
+        thing.append(averaged_vector)
+
+    matrix = np.stack(thing)
+    # normalize vector length for simpler calculations
+    matrix /= np.linalg.norm(matrix, axis = 1, keepdims = True)
+
+    np.save(matrixPath / f"{playlistName}_Matrix", matrix)
+    np.save(matrixPath / f"{playlistName}_Order", names)
+
+    # need to return order of names for the matrix to map a name to a row in the matrix
+    return names, matrix
+
+

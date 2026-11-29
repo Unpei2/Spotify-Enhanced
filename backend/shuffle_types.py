@@ -15,14 +15,31 @@ def fischer_yates_shuffle(songs):
         songs[j] = temp
 
 
-def knn_search_one_vector(prospect, k):
-    embeddingsPath = BACKEND_DIR / "embeddings"
+def knn_search_one_vector(names, matrix, songName, playedSongs, k):
 
-    embeddings = os.listdir(embeddingsPath)
-    vectors = np.stack([np.load(vector) for vector in embeddings])   # (total_clips, 1024)
+    # find the index of the song inside the matrix (which row)
+    index = names.index(songName)
 
+    # find the cosine similarity with all songs
+    cosineSim = matrix @ matrix[index]
 
-    distance = np.linalg.norm()
+    # set own song to negative inf so that it doesnt get picked
+    cosineSim[index] = -np.inf
+
+    # loop goes to every played song and sets them to negative inf to not readd
+    for j, name in enumerate(names):
+        if name in playedSongs:
+            cosineSim[j] = -np.inf
+
+    # only count songs that arent infinite
+    k = min(k, int(np.isfinite(cosineSim).sum()))
+
+    # topK = np.argsort(-cosineSim)[:k]
+    
+    # return [(names[j], cosineSim[j]) for j in topK]
+
+    botK = np.argsort(cosineSim)[:k]
+    return [(names[j], cosineSim[j]) for j in botK]
 
 
 

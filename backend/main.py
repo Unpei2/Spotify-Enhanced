@@ -59,13 +59,16 @@ def current_song(sp):
     if current == None:
         print("No song is playing at the moment.")
         print(SEPARATOR)
-        return
+        return None
 
     track = current['item']
 
     print("Currently playing:")
     print_song_information(track)
-    return
+
+    f"{track['artists'][0]['name']} - {track['name']}"
+
+    return f"{track['artists'][0]['name']} - {track['name']}"
     
 def get_playlists(sp):
 
@@ -136,6 +139,17 @@ def download_songs(playlist):
 
         print(items)
 
+def get_matrix(playlist):
+    playlistName = pc.name_converter(playlist['name'])
+    matrixPath = pc.BACKEND_DIR / f"matrix/{playlistName}_matrix"
+    matrixFile = matrixPath / f"{playlistName}_Matrix.npy"
+    namesFile = matrixPath / f"{playlistName}_Order.npy"
+
+    if matrixFile.exists() and namesFile.exists():
+        return np.load(namesFile).tolist(), np.load(matrixFile)
+
+    return pc.create_matrix_one_vector(playlist)
+
 def main():
     
     scope = "user-library-read user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-modify-playback-state playlist-modify-public playlist-modify-private"
@@ -148,7 +162,7 @@ def main():
     sp = spotipy.Spotify(auth_manager=SpotifyOAuth(scope=scope))
     print(SEPARATOR)
     
-    current_song(sp)
+    currentSong = current_song(sp)
     playlists = get_playlists(sp)
 
     for item in playlists:
@@ -173,7 +187,7 @@ def main():
     # song_uris = get_uris(songs)
     # print(song_uris)
 
-    print(playlists[0].keys())
+   
     
 
         
@@ -181,10 +195,20 @@ def main():
     # pc.get_clips(playlists[0])
     # pc.get_embeddings(playlists[0])
     print("abracadabra")
-
+    
+    # print(currentSong)
     # pass in song name
-    st.knn_search_one_vector("Joji - Die For You", 3)
+    
+    playedSongs = {}
 
+    names, matrix = get_matrix(playlists[-7])
+
+    result = st.knn_search_one_vector(names, matrix, currentSong,  playedSongs, 20)
+    print(len(result))
+    for index, row in enumerate(result, 1):
+        print(index, row)
+    
+    
 
 if __name__ == "__main__":
     
