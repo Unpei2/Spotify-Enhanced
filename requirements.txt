@@ -1,0 +1,11 @@
+spotipy
+numpy
+dotenv
+spotdl
+pydub
+numpy
+einops
+torch
+audioop-lts
+torchaudio
+transformers<5

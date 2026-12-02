@@ -196,19 +196,34 @@ def main():
     # pc.get_embeddings(playlists[0])
     print("abracadabra")
     
+    
     # print(currentSong)
     # pass in song name
     
     playedSongs = {}
 
-    names, matrix = get_matrix(playlists[-7])
+    names, matrix = get_matrix(playlists[0])
+    matrix2 = pc.centered_matrix(matrix)
+    stanMatrix = pc.standardized_matrix(matrix)
 
-    result = st.knn_search_one_vector(names, matrix, currentSong,  playedSongs, 20)
-    print(len(result))
+    # without changing
+    print(SEPARATOR)
+    result = st.knn_search_one_vector(names, matrix, currentSong,  playedSongs, 10)
+    for index, row in enumerate(result, 1):
+        print(index, row)
+
+    # subtracting mean
+    print(SEPARATOR)
+    result = st.knn_search_one_vector(names, matrix2, currentSong,  playedSongs, 10)
     for index, row in enumerate(result, 1):
         print(index, row)
     
-    
+    # standardizing values
+    print(SEPARATOR)
+    result = st.knn_search_one_vector(names, stanMatrix, currentSong,  playedSongs, 10)  
+    for index, row in enumerate(result, 1):
+        print(index, row)
+
 
 if __name__ == "__main__":
     

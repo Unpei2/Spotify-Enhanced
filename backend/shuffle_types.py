@@ -34,12 +34,12 @@ def knn_search_one_vector(names, matrix, songName, playedSongs, k):
     # only count songs that arent infinite
     k = min(k, int(np.isfinite(cosineSim).sum()))
 
-    # topK = np.argsort(-cosineSim)[:k]
+    topK = np.argsort(-cosineSim)[:k]
     
-    # return [(names[j], cosineSim[j]) for j in topK]
+    return [(names[j], cosineSim[j]) for j in topK]
 
-    botK = np.argsort(cosineSim)[:k]
-    return [(names[j], cosineSim[j]) for j in botK]
+    # botK = np.argsort(cosineSim)[:k]
+    # return [(names[j], cosineSim[j]) for j in botK]
 
 
 

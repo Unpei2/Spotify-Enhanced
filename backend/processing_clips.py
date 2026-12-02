@@ -148,3 +148,18 @@ def create_matrix_one_vector(playlist):
     return names, matrix
 
 
+
+def centered_matrix(matrix):
+    mean = matrix.mean(axis=0)
+    matrix = matrix - mean
+    matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)
+
+    return matrix
+
+
+def standardized_matrix(matrix):
+    matrix = (matrix - matrix.mean(axis=0)) / (matrix.std(axis=0) + 1e-8)
+
+    matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)
+
+    return matrix
